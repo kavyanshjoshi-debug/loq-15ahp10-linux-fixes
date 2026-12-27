@@ -1,0 +1,7 @@
+[Unit]
+Description=Restart nvidia-powerd after AC unplug/replug to clear P4 power-cap latch
+After=nvidia-powerd.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/nvidia-powerd-ac-reset.sh

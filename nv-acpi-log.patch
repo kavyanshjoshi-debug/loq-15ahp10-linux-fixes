@@ -1,0 +1,68 @@
+--- a/kernel-open/nvidia/nv-acpi.c
++++ b/kernel-open/nvidia/nv-acpi.c
+@@ -708,6 +708,34 @@
+     input.pointer = dsm_params;
+ 
+     status = acpi_evaluate_object(dev_handle, pathname, &input, &output);
++    {
++        static NvU32 dsm_log_count = 0;
++        NvU8 *a3 = (arg3 && !bArg3Integer) ? (NvU8 *)arg3 : NULL;
++        if (dsm_log_count < 200)
++        {
++            dsm_log_count++;
++            nv_printf(NV_DBG_ERRORS,
++                "NVDSM[%u]: path=%s guid=%02x%02x%02x%02x rev=0x%x fn=0x%x a3sz=%u a3=%02x%02x%02x%02x%02x%02x%02x%02x acpi=0x%x\n",
++                dsm_log_count,
++                pathname ? (const char *)pathname : "(null)",
++                pAcpiDsmGuid ? pAcpiDsmGuid[0] : 0,
++                pAcpiDsmGuid ? pAcpiDsmGuid[1] : 0,
++                pAcpiDsmGuid ? pAcpiDsmGuid[2] : 0,
++                pAcpiDsmGuid ? pAcpiDsmGuid[3] : 0,
++                acpiDsmRev,
++                acpiDsmSubFunction,
++                arg3Size,
++                (a3 && arg3Size > 0) ? a3[0] : 0,
++                (a3 && arg3Size > 1) ? a3[1] : 0,
++                (a3 && arg3Size > 2) ? a3[2] : 0,
++                (a3 && arg3Size > 3) ? a3[3] : 0,
++                (a3 && arg3Size > 4) ? a3[4] : 0,
++                (a3 && arg3Size > 5) ? a3[5] : 0,
++                (a3 && arg3Size > 6) ? a3[6] : 0,
++                (a3 && arg3Size > 7) ? a3[7] : 0,
++                status);
++        }
++    }
+     if (ACPI_FAILURE(status))
+     {
+         nv_printf(NV_DBG_INFO,
+@@ -734,6 +762,30 @@
+         *pSize = 0;
+     }
+ 
++    {
++        static NvU32 dsm_ret_log_count = 0;
++        NvU8 *od = (pOutData && *pSize > 0) ? (NvU8 *)pOutData : NULL;
++        if (dsm_ret_log_count < 200)
++        {
++            dsm_ret_log_count++;
++            nv_printf(NV_DBG_ERRORS,
++                "NVDSM_RET[%u]: path=%s fn=0x%x rm=0x%x osz=%u od=%02x%02x%02x%02x%02x%02x%02x%02x\n",
++                dsm_ret_log_count,
++                pathname ? (const char *)pathname : "(null)",
++                acpiDsmSubFunction,
++                rmStatus,
++                *pSize,
++                (od && *pSize > 0) ? od[0] : 0,
++                (od && *pSize > 1) ? od[1] : 0,
++                (od && *pSize > 2) ? od[2] : 0,
++                (od && *pSize > 3) ? od[3] : 0,
++                (od && *pSize > 4) ? od[4] : 0,
++                (od && *pSize > 5) ? od[5] : 0,
++                (od && *pSize > 6) ? od[6] : 0,
++                (od && *pSize > 7) ? od[7] : 0);
++        }
++    }
++
+     if (rmStatus != NV_OK)
+     {
+         nv_printf(NV_DBG_ERRORS,

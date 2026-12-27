@@ -1,0 +1,11 @@
+[Unit]
+Description=Set Lenovo gpu_nv_ctgp to 100 in custom platform_profile
+After=multi-user.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/lenovo-custom-tgp.py
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,40 @@
+diff --git a/src/nvidia/src/kernel/platform/platform_request_handler_ctrl.c b/src/nvidia/src/kernel/platform/platform_request_handler_ctrl.c
+index 3732a2f..0226da3 100644
+--- a/src/nvidia/src/kernel/platform/platform_request_handler_ctrl.c
++++ b/src/nvidia/src/kernel/platform/platform_request_handler_ctrl.c
+@@ -2465,20 +2465,28 @@ _pfmreqhndlrCallPshareStatus
+             }
+         }
+ 
+-        if (pPfmreqhndlrData->PFMREQHNDLRACPIData.bSystemParamLimitUpdate)
++        if (pPfmreqhndlrData->PFMREQHNDLRACPIData.bSystemParamLimitUpdate && !bInit)
+         {
+             timeStamp = _pfmreqhndlrGetTimeStamp(pPlatformRequestHandler);
+-            _pfmreqhndlrResetCounter(pPfmreqhndlrData, PFM_REQ_HNDLR_LIMIT(PFM_REQ_HNDLR_TGPU_SENSOR), timeStamp);
+-            _pfmreqhndlrResetCounter(pPfmreqhndlrData, PFM_REQ_HNDLR_LIMIT(PFM_REQ_HNDLR_PPMD_SENSOR), timeStamp);
+ 
+-            lclStatus = _pfmreqhndlrUpdateTgpuLimit(pPlatformRequestHandler, pGpu);
+-            if ((NV_OK == status) && (NV_ERR_NOT_SUPPORTED != lclStatus))
++            if (FLD_TEST_DRF(0000_CTRL_PFM_REQ_HNDLR, _PSHARE_PARAMS_STATUS, _TGPU, _TRUE,
++                             pPfmreqhndlrData->PFMREQHNDLRShareParamsAvailMask))
+             {
+-                status = lclStatus;
++                _pfmreqhndlrResetCounter(pPfmreqhndlrData, PFM_REQ_HNDLR_LIMIT(PFM_REQ_HNDLR_TGPU_SENSOR), timeStamp);
++
++                lclStatus = _pfmreqhndlrUpdateTgpuLimit(pPlatformRequestHandler, pGpu);
++                if ((NV_OK == status) && (NV_ERR_NOT_SUPPORTED != lclStatus))
++                {
++                    status = lclStatus;
++                }
+             }
+ 
+-            if (PFM_REQ_HNDLR_IS_ACPI_VERSION_SW_2X(pPlatformRequestHandler))
++            if (PFM_REQ_HNDLR_IS_ACPI_VERSION_SW_2X(pPlatformRequestHandler) &&
++                FLD_TEST_DRF(0000_CTRL_PFM_REQ_HNDLR, _PSHARE_PARAMS_STATUS, _PPMD, _TRUE,
++                             pPfmreqhndlrData->PFMREQHNDLRShareParamsAvailMask))
+             {
++                _pfmreqhndlrResetCounter(pPfmreqhndlrData, PFM_REQ_HNDLR_LIMIT(PFM_REQ_HNDLR_PPMD_SENSOR), timeStamp);
++
+                 // Run time PPMD update from the system
+                 lclStatus = _pfmreqhndlrUpdatePpmdLimit(pPlatformRequestHandler, pGpu, NV_FALSE);
+                 if ((NV_OK == status) && (NV_ERR_NOT_SUPPORTED != lclStatus))
